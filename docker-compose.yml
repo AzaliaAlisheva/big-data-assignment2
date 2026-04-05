@@ -2,14 +2,19 @@ services:
   cluster-master:
     image: firasj/spark-docker-cluster
     container_name: cluster-master
+    mem_limit: 2g
+    cpus: '1.5'
+    cpu_shares: 512
     ports:
       - "8088:8088"
       - "4040:4040"
       - "19888:19888"
       - "9000:9000"
       - "9870:9870"
+      - "7077:7077"
     volumes:
       - "./app:/app"
+      - "./jars:/jars"
     networks:
       - spark-cluster
     depends_on:
@@ -18,35 +23,60 @@ services:
     hostname: cluster-master
     tty: true
     working_dir: /app
+    command: tail -f /dev/null
+    environment:
+      - SPARK_EXECUTOR_CORES=1
+      - SPARK_EXECUTOR_MEMORY=512m
+      - SPARK_DRIVER_MEMORY=512m
     # You can comment the entrypoint to run the script manually inside the container
-    entrypoint: 
-      - bash
-      - /app/app.sh
+    # entrypoint: 
+    #   - bash
+    #   - /app/app.sh
+
     
   cluster-slave-1:
     image: firasj/spark-docker-cluster
     container_name: cluster-slave-1
+    mem_limit: 1g
+    cpus: '1.0'
+    cpu_shares: 256
     networks:
       - spark-cluster
     hostname: cluster-slave-1
     tty: true
-  # cluster-slave-2:
-  #   image: firasj/spark-docker-cluster
-  #   container_name: cluster-slave-2
-  #   networks:
-  #     - spark-cluster
-  #   depends_on:
-  #     - cluster-slave-1
-  #   hostname: cluster-slave-2
-  #   tty: true
+    environment:
+      - SPARK_EXECUTOR_CORES=1
+      - SPARK_EXECUTOR_MEMORY=512m
+
+  cluster-slave-2:
+    image: firasj/spark-docker-cluster
+    container_name: cluster-slave-2
+    mem_limit: 1g
+    cpus: '1.0'
+    cpu_shares: 256
+    networks:
+      - spark-cluster
+    depends_on:
+      - cluster-slave-1
+    hostname: cluster-slave-2
+    tty: true
+    environment:
+      - SPARK_EXECUTOR_CORES=1
+      - SPARK_EXECUTOR_MEMORY=512m
+
   cassandra-server:
     image: cassandra
     container_name: cassandra-server
+    environment:
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=200M
+    mem_limit: 2g
+    cpus: '1.5'    
     ports:
       - "7000:7000"
+      - "9042:9042"
     networks:
       - spark-cluster
-    
 
 networks:
   spark-cluster:

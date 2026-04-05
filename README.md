@@ -6,6 +6,12 @@
 - Docker compose
 ## Step 2: Run the command
 ```bash
-docker compose up 
+# Start all services
+docker compose up -d
+
+# Access the master node
+docker exec -it cluster-master bash
+
+# Inside the container, run the complete workflow
+./app.sh
 ```
-This will create 3 containers, a master node and a worker node for Hadoop, and Cassandra server. The master node will run the script `app/app.sh` as an entrypoint.

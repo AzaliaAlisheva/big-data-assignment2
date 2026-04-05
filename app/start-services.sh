@@ -20,16 +20,20 @@ jps -lm
 hdfs dfsadmin -report
 
 # If namenode in safemode then leave it
-hdfs dfsadmin -safemode leave
+hdfs dfsadmin -safemode forceExit
 
-# create a directory for spark apps in HDFS
-hdfs dfs -mkdir -p /apps/spark/jars
-hdfs dfs -chmod 744 /apps/spark/jars
-
-
-# Copy all jars to HDFS
-hdfs dfs -put /usr/local/spark/jars/* /apps/spark/jars/
-hdfs dfs -chmod +rx /apps/spark/jars/
+if ! hdfs dfs -test -d /apps/spark/jars; then
+    # Create the directory
+    hdfs dfs -mkdir -p /apps/spark/jars
+    hdfs dfs -chmod 744 /apps/spark/jars
+    
+    # Copy all jars to HDFS
+    echo "Copying jars to HDFS..."
+    hdfs dfs -put /usr/local/spark/jars/* /apps/spark/jars/
+    hdfs dfs -chmod +rx /apps/spark/jars/*
+    
+    echo "/apps/spark/jars created and populated"
+fi
 
 
 # print version of Scala of Spark

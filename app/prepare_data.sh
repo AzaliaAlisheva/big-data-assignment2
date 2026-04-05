@@ -9,12 +9,13 @@ export PYSPARK_DRIVER_PYTHON=$(which python)
 
 unset PYSPARK_PYTHON
 
-# DOWNLOAD a.parquet or any parquet file before you run this
+hdfs dfs -rm -r -f /data
+hdfs dfs -rm -r -f /input/data
 
-hdfs dfs -put -f a.parquet / && \
-    spark-submit prepare_data.py && \
+hdfs dfs -put -f q.parquet / 2>/dev/null && \
+    spark-submit prepare_data.py 2>/dev/null && \
     echo "Putting data to hdfs" && \
-    hdfs dfs -put data / && \
-    hdfs dfs -ls /data && \
-    hdfs dfs -ls /indexer/data && \
+    hdfs dfs -put data / 2>/dev/null && \
+    hdfs dfs -ls /data 2>/dev/null && \
+    hdfs dfs -ls /input/data 2>/dev/null && \
     echo "done data preparation!"
